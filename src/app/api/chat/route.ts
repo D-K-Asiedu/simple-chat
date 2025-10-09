@@ -76,19 +76,21 @@ export async function POST(req: NextRequest) {
       const encoder = new TextEncoder();
       const completion = await client.chat.completions.create({
         model,
-        messages: serverMessages as any,
+        messages: serverMessages as OpenAI.Chat.Completions.ChatCompletionMessageParam[],
         temperature,
         max_tokens: maxTokens,
         top_p: topP,
         stream: true,
-        ...(extraBody ?? {}),
-      } as any);
+        ...( (extraBody ?? {}) as Partial<OpenAI.Chat.Completions.ChatCompletionCreateParams> ),
+      });
+
+      const completionStream = completion as AsyncIterable<OpenAI.Chat.Completions.ChatCompletionChunk>;
 
       const readable = new ReadableStream<Uint8Array>({
         start(controller) {
           (async () => {
             try {
-              for await (const chunk of completion as any) {
+              for await (const chunk of completionStream) {
                 const delta = chunk?.choices?.[0]?.delta?.content;
                 if (!delta) continue;
                 const payload = `data: ${JSON.stringify({ content: delta })}\n\n`;
@@ -96,8 +98,9 @@ export async function POST(req: NextRequest) {
               }
               controller.enqueue(encoder.encode(`data: [DONE]\n\n`));
               controller.close();
-            } catch (err: any) {
-              const errorPayload = `event: error\ndata: ${JSON.stringify({ error: err?.message ?? "Stream error" })}\n\n`;
+            } catch (err: unknown) {
+              const message = err instanceof Error ? err.message : "Stream error";
+              const errorPayload = `event: error\ndata: ${JSON.stringify({ error: message })}\n\n`;
               controller.enqueue(encoder.encode(errorPayload));
               controller.close();
             }
@@ -118,20 +121,29 @@ export async function POST(req: NextRequest) {
 
     const completion = await client.chat.completions.create({
       model,
-      messages: serverMessages as any,
+      messages: serverMessages as OpenAI.Chat.Completions.ChatCompletionMessageParam[],
       temperature,
       max_tokens: maxTokens,
       top_p: topP,
-      ...(extraBody ?? {}),
-    } as any);
+      ...( (extraBody ?? {}) as Partial<OpenAI.Chat.Completions.ChatCompletionCreateParams> ),
+    });
 
     return new Response(JSON.stringify(completion), {
       status: 200,
       headers: { "content-type": "application/json" },
     });
-  } catch (error: any) {
-    const status = error?.status ?? 500;
-    const message = error?.message ?? "Unexpected error";
+  } catch (error: unknown) {
+    let status = 500;
+    let message = "Unexpected error";
+    if (error instanceof Error) {
+      message = error.message;
+    }
+    if (typeof error === "object" && error !== null && "status" in error) {
+      const maybeStatus = (error as { status?: unknown }).status;
+      if (typeof maybeStatus === "number") {
+        status = maybeStatus;
+      }
+    }
     return new Response(
       JSON.stringify({ error: message }),
       { status, headers: { "content-type": "application/json" } }

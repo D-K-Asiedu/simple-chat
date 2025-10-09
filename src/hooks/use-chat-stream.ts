@@ -223,14 +223,15 @@ export function useChatStream({
           }
         }
       }
-    } catch (error: any) {
-      if (error.name === 'AbortError') {
+    } catch (error: unknown) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
         // Request was aborted, don't show error
         return
       }
       
       console.error('Chat stream error:', error)
-      onError?.(error.message || 'Failed to send message')
+      const message = error instanceof Error ? error.message : 'Failed to send message'
+      onError?.(message)
       
       // Remove the empty assistant message on error
       setMessages(prev => prev.slice(0, -1))

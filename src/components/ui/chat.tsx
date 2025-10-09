@@ -33,7 +33,7 @@ interface ChatPropsBase {
     messageId: string,
     rating: "thumbs-up" | "thumbs-down"
   ) => void
-  setMessages?: (messages: any[]) => void
+  setMessages?: (messages: Message[]) => void
   transcribeAudio?: (blob: Blob) => Promise<string>
   renderInput?: (args: {
     isGenerating: boolean
@@ -118,7 +118,8 @@ export function Chat({
     }
 
     if (lastAssistantMessage.parts && lastAssistantMessage.parts.length > 0) {
-      const updatedParts = lastAssistantMessage.parts.map((part: any) => {
+      type PartLike = { type?: string; toolInvocation?: { state?: string } } & Record<string, unknown>
+      const updatedParts = lastAssistantMessage.parts.map((part: PartLike) => {
         if (
           part.type === "tool-invocation" &&
           part.toolInvocation &&
@@ -199,7 +200,7 @@ export function Chat({
   const onSubmitText = useCallback(
     (text: string) => {
       // Update parent-controlled input, then submit
-      handleInputChange({ target: { value: text } } as any)
+      handleInputChange({ target: { value: text } } as unknown as React.ChangeEvent<HTMLTextAreaElement>)
       // Let the outer form handle attachments if any
       handleSubmit()
     },
