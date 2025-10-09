@@ -73,6 +73,11 @@ const MODES: AiMode[] = [
     name: "🔒 Lock-In",
     description: "Focus & discipline persona - motivational and grounded",
   },
+  {
+    id: "gen-z",
+    name: "⚡ Gen Z",
+    description: "Internet Native Persona - casual, meme-fluent, and emotionally intelligent",
+  },
 ];
 
 export default function Ai04({
