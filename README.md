@@ -1,5 +1,46 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## OpenRouter API (Next.js route)
+
+Set env vars in a `.env.local` file:
+
+```bash
+OPENROUTER_API_KEY=your_key_here
+# Optional attribution for OpenRouter leaderboards
+OPENROUTER_REFERER=http://localhost:3000
+OPENROUTER_TITLE=Simple Chat
+```
+
+Endpoint:
+
+- POST `/api/openrouter`
+
+Example request body (image message):
+
+```json
+{
+  "model": "x-ai/grok-4-fast:free",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        { "type": "text", "text": "What is in this image?" },
+        {
+          "type": "image_url",
+          "image_url": {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Gfp-wisconsin-madison-the-nature-boardwalk.jpg/2560px-Gfp-wisconsin-madison-the-nature-boardwalk.jpg"
+          }
+        }
+      ]
+    }
+  ],
+  "temperature": 0.2,
+  "max_tokens": 512
+}
+```
+
+The route proxies to OpenRouter using the OpenAI SDK with `baseURL` set to `https://openrouter.ai/api/v1` and passes optional headers from env for attribution.
+
 ## Getting Started
 
 First, run the development server:
