@@ -1,6 +1,6 @@
 "use client"
 
-import { MessageSquare, Network, Newspaper, Search } from "lucide-react"
+import { Target, Clock, CheckSquare, TrendingUp } from "lucide-react"
 import { useState } from "react"
 
 import Ai04 from "@/components/ai-04"
@@ -77,24 +77,24 @@ const handlePromptSubmit = async (text: string, files?: File[], modeId?: string)
             <section className="mt-10">
               <div className="mx-auto grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
                 <FeatureCard
-                  title="Summarize this article in 3 bullet points"
-                  icon={<Search className="h-4 w-4" />}
-                  onClick={() => handlePromptSubmit("Summarize this article in 3 bullet points")}
+                  title="Help me create a daily productivity plan"
+                  icon={<Target className="h-4 w-4" />}
+                  onClick={() => handlePromptSubmit("Help me create a daily productivity plan")}
                 />
                 <FeatureCard
-                  title="Analyze this dataset and highlight anomalies"
-                  icon={<MessageSquare className="h-4 w-4" />}
-                  onClick={() => handlePromptSubmit("Analyze this dataset and highlight anomalies")}
+                  title="Review my goals and hold me accountable"
+                  icon={<CheckSquare className="h-4 w-4" />}
+                  onClick={() => handlePromptSubmit("Review my goals and hold me accountable")}
                 />
                 <FeatureCard
-                  title="Give me the latest on TypeScript 5.x changes"
-                  icon={<Newspaper className="h-4 w-4" />}
-                  onClick={() => handlePromptSubmit("Give me the latest on TypeScript 5.x changes")}
+                  title="How can I eliminate distractions and focus better?"
+                  icon={<Clock className="h-4 w-4" />}
+                  onClick={() => handlePromptSubmit("How can I eliminate distractions and focus better?")}
                 />
                 <FeatureCard
-                  title="What's in this image?"
-                  icon={<Network className="h-4 w-4" />}
-                  onClick={() => handlePromptSubmit("What's in this image?")}
+                  title="Track my progress and suggest improvements"
+                  icon={<TrendingUp className="h-4 w-4" />}
+                  onClick={() => handlePromptSubmit("Track my progress and suggest improvements")}
                 />
               </div>
             </section>
