@@ -122,15 +122,18 @@ function childrenTakeAllStringContents(element: unknown): string {
     return element
   }
 
-  if (React.isValidElement(element) && element.props?.children) {
-    const children = element.props.children as unknown
+  if (
+    React.isValidElement<{ children?: React.ReactNode }>(element) &&
+    element.props?.children
+  ) {
+    const children = element.props.children
 
     if (Array.isArray(children)) {
       return children
         .map((child) => childrenTakeAllStringContents(child))
         .join("")
     } else {
-      return childrenTakeAllStringContents(children)
+      return childrenTakeAllStringContents(children as unknown)
     }
   }
 
@@ -184,11 +187,12 @@ const COMPONENTS = {
   hr: withClass("hr", "border-foreground/20"),
 }
 
-function withClass<T extends keyof JSX.IntrinsicElements>(Tag: T, classes: string) {
-  const Component = ({ node, ...props }: { node?: unknown } & JSX.IntrinsicElements[T]) => (
-    <Tag className={classes} {...(props as JSX.IntrinsicElements[T])} />
-  )
-  Component.displayName = Tag
+function withClass<TagProps extends { className?: string }>(Tag: unknown, classes: string) {
+  const Component = ({ node, ...props }: { node?: unknown } & TagProps) => {
+    const T = Tag as React.ElementType
+    return <T className={classes} {...(props as TagProps)} />
+  }
+  Component.displayName = typeof Tag === "string" ? Tag : "Component"
   return Component
 }
 

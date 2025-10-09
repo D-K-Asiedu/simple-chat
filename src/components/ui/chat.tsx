@@ -118,8 +118,7 @@ export function Chat({
     }
 
     if (lastAssistantMessage.parts && lastAssistantMessage.parts.length > 0) {
-      type PartLike = { type?: string; toolInvocation?: { state?: string } } & Record<string, unknown>
-      const updatedParts = lastAssistantMessage.parts.map((part: PartLike) => {
+      const updatedParts: NonNullable<Message["parts"]> = lastAssistantMessage.parts.map((part) => {
         if (
           part.type === "tool-invocation" &&
           part.toolInvocation &&
@@ -130,10 +129,10 @@ export function Chat({
             ...part,
             toolInvocation: {
               ...part.toolInvocation,
-              state: "result",
+              state: "result" as const,
               result: {
                 content: "Tool execution was cancelled",
-                __cancelled: true,
+                __cancelled: true as const,
               },
             },
           }

@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 
 interface UseAutosizeTextAreaOptions {
-  ref: React.RefObject<HTMLTextAreaElement>
+  ref: React.RefObject<HTMLTextAreaElement | null>
   maxHeight?: number
   borderWidth?: number
   dependencies?: unknown[]
